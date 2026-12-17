@@ -42,7 +42,7 @@ Route::get('/clean-duplicates', function () {
 
     return response()->json([
         'status' => 'success',
-        'message' => "Cleaned {$deleted} duplicate products. Remaining: " . Product::count(),
+        'message' => "Cleaned {$deleted} duplicate products. Remaining: ".Product::count(),
         'products_in_store' => Product::count(),
     ]);
 });

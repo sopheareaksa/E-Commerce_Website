@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api/axios';
 import { useCart } from '../context/CartContext';
@@ -11,38 +11,40 @@ export default function ProductDetail() {
   const { addToCart } = useCart();
   const { products, getByCategory } = useProducts();
 
-  // Instant 0ms pre-fill from cached catalog
-  const [product, setProduct] = useState(() => {
-    const found = products.find((p) => String(p.product_id) === String(id));
-    return found || null;
-  });
+  // Instant 0ms pre-fill from cached catalog, overridden by fresh API fetch
+  const cachedProduct = useMemo(
+    () => products.find((p) => String(p.product_id) === String(id)) || null,
+    [products, id]
+  );
+  const [fetchedProduct, setFetchedProduct] = useState(null);
+  const product = fetchedProduct && String(fetchedProduct.product_id) === String(id)
+    ? fetchedProduct
+    : cachedProduct;
 
   const [qty, setQty] = useState(1);
-  const [mainImg, setMainImg] = useState(() => product?.product_image || '');
-  const [related, setRelated] = useState(() => {
-    if (product?.product_category) {
-      return getByCategory(product.product_category).filter((p) => String(p.product_id) !== String(id)).slice(0, 4);
-    }
-    return [];
-  });
+  const [selectedImg, setSelectedImg] = useState(null);
+  const mainImg = selectedImg?.id === id ? selectedImg.img : (product?.product_image || '');
+  const setMainImg = (img) => setSelectedImg({ id, img });
 
-  // Sync state if id or products change
+  const related = useMemo(() => {
+    if (!product?.product_category) return [];
+    return getByCategory(product.product_category)
+      .filter((p) => String(p.product_id) !== String(id))
+      .slice(0, 4);
+  }, [product, getByCategory, id]);
+
+  // Revalidate in background when product id changes
   useEffect(() => {
-    const found = products.find((p) => String(p.product_id) === String(id));
-    if (found) {
-      setProduct(found);
-      setMainImg(found.product_image);
-      if (found.product_category) {
-        setRelated(getByCategory(found.product_category).filter((p) => String(p.product_id) !== String(id)).slice(0, 4));
-      }
-    }
-
-    // Revalidate in background
-    api.get(`/products/${id}`).then((res) => {
-      setProduct(res.data);
-      if (!mainImg) setMainImg(res.data.product_image);
-    }).catch(() => {});
-  }, [id, products, getByCategory, mainImg]);
+    let cancelled = false;
+    api.get(`/products/${id}`)
+      .then((res) => {
+        if (!cancelled) setFetchedProduct(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   const images = product
     ? [product.product_image, product.product_image2, product.product_image3, product.product_image4].filter(Boolean)

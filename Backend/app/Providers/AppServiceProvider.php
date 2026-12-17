@@ -22,6 +22,7 @@
 //         //
 //     }
 // }
+
 namespace App\Providers;
 
 use Illuminate\Routing\UrlGenerator;

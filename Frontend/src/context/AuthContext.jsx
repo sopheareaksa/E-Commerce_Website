@@ -50,8 +50,6 @@ export function AuthProvider({ children }) {
           }
         })
         .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
     }
   }, []);
 

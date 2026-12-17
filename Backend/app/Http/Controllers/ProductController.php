@@ -31,6 +31,7 @@ class ProductController extends Controller
     public function search(Request $request)
     {
         $q = $request->input('q');
+
         return $this->cachedResponse(Product::where('product_name', 'like', "%{$q}%")->orderBy('product_id', 'desc')->get());
     }
 

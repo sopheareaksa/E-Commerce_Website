@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\CartItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -68,6 +68,7 @@ class OrderController extends Controller
             return response()->json($order->load('items'), 201);
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['message' => 'Order failed.', 'error' => $e->getMessage()], 500);
         }
     }
@@ -87,7 +88,7 @@ class OrderController extends Controller
             ->with('items')
             ->first();
 
-        if (!$order) {
+        if (! $order) {
             return response()->json(['message' => 'Order not found.'], 404);
         }
 

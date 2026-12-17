@@ -1,13 +1,12 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import Swal from 'sweetalert2';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import api from '../api/axios';
 import { generateKhqr, checkBakongPayment, simulateBakongPayment } from '../api/bakong';
 import {
   CreditCard,
   Lock,
-  QrCode,
   CheckCircle2,
   RefreshCw,
   Copy,
@@ -23,7 +22,6 @@ export default function Payment() {
   const orderId = params.get('order_id');
   const navigate = useNavigate();
 
-  const [order, setOrder] = useState(null);
   const [orderCost, setOrderCost] = useState(0);
   const [selectedMethod, setSelectedMethod] = useState('bakong'); // 'bakong' | 'aba'
   const [currency, setCurrency] = useState('USD'); // 'USD' | 'KHR'
@@ -37,7 +35,6 @@ export default function Payment() {
 
   // ABA state
   const [abaPayment, setAbaPayment] = useState(null);
-  const [paywayTransactionId, setPaywayTransactionId] = useState('');
   const [abaLoading, setAbaLoading] = useState(false);
 
   // General & Success state
@@ -56,7 +53,6 @@ export default function Payment() {
     api.get(`/orders/${orderId}`)
       .then(async (res) => {
         const o = res.data;
-        setOrder(o);
         const cost = parseFloat(o.order_cost || o.total_cost || 0);
         setOrderCost(cost);
 
@@ -93,9 +89,11 @@ export default function Payment() {
 
   // Auto-generate Bakong KHQR when selecting Bakong or changing currency
   useEffect(() => {
-    if (selectedMethod === 'bakong' && orderId && !success) {
+    if (selectedMethod !== 'bakong' || !orderId || success) return;
+    const timer = setTimeout(() => {
       loadBakongKhqr(currency);
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [selectedMethod, currency, orderId, success, loadBakongKhqr]);
 
   // Auto-polling for Bakong payment verification
@@ -117,7 +115,7 @@ export default function Payment() {
           setIsPolling(false);
           setTxnId(bakongData.md5 || `ORD-${orderId}`);
           setSuccess(true);
-          try { localStorage.removeItem('cached_orders'); } catch {}
+          try { localStorage.removeItem('cached_orders'); } catch { /* ignore */ }
           Swal.fire({
             title: 'Payment Successful!',
             text: 'Your payment was confirmed automatically by the bank.',
@@ -185,7 +183,7 @@ export default function Payment() {
       if (res.success) {
         setTxnId(res.transaction_id || `ORD-${orderId}`);
         setSuccess(true);
-        try { localStorage.removeItem('cached_orders'); } catch {}
+        try { localStorage.removeItem('cached_orders'); } catch { /* ignore */ }
         Swal.fire({ title: 'Payment Successful!', icon: 'success', draggable: true });
       } else {
         Swal.fire({ title: 'Error', text: res.message || 'Unable to confirm payment.', icon: 'error' });
@@ -211,7 +209,6 @@ export default function Payment() {
     try {
       const res = await api.post('/payments/aba/create', { order_id: orderId });
       setAbaPayment(res.data.payment);
-      setPaywayTransactionId(res.data.transaction_id || '');
     } catch (err) {
       Swal.fire({ title: 'Error', text: err.response?.data?.message || err.message || 'Unable to open ABA PayWay checkout.', icon: 'error' });
     } finally {
@@ -226,7 +223,7 @@ export default function Payment() {
       if (response.data.paid) {
         setTxnId(`Order #${String(orderId).padStart(6, '0')}`);
         setSuccess(true);
-        try { localStorage.removeItem('cached_orders'); } catch {}
+        try { localStorage.removeItem('cached_orders'); } catch { /* ignore */ }
         Swal.fire({ title: 'Payment Successful!', icon: 'success', draggable: true });
       } else {
         const prompt = await Swal.fire({
@@ -257,7 +254,7 @@ export default function Payment() {
       const response = await api.post(`/payments/aba/simulate/${orderId}`);
       setTxnId(response.data.transaction_id);
       setSuccess(true);
-      try { localStorage.removeItem('cached_orders'); } catch {}
+      try { localStorage.removeItem('cached_orders'); } catch { /* ignore */ }
       Swal.fire({ title: 'Payment Successful!', icon: 'success', draggable: true });
     } catch (err) {
       Swal.fire({ title: 'Error', text: err.response?.data?.message || 'Unable to simulate payment.', icon: 'error' });

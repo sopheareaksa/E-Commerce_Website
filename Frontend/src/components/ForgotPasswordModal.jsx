@@ -4,7 +4,7 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
 export default function ForgotPasswordModal() {
-  const { forgotPasswordModalOpen, setForgotPasswordModalOpen, setLoginModalOpen } = useAuth();
+  const { forgotPasswordModalOpen, setForgotPasswordModalOpen, setLoginModalOpen, setRegisterModalOpen } = useAuth();
   const [step, setStep] = useState('email');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');

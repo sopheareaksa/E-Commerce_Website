@@ -20,9 +20,9 @@ return new class extends Migration
             $table->dateTime('order_date')->useCurrent();
 
             $table->foreign('order_id')
-                  ->references('order_id')
-                  ->on('orders')
-                  ->onDelete('cascade');
+                ->references('order_id')
+                ->on('orders')
+                ->onDelete('cascade');
         });
     }
 

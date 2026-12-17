@@ -1,9 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Route;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return response()->json([
@@ -16,7 +16,7 @@ Route::get('/', function () {
             'featured' => '/api/products/featured',
             'categories' => '/api/products/category/{slug}',
         ],
-        'timestamp' => now()->toIso8601String()
+        'timestamp' => now()->toIso8601String(),
     ]);
 });
 
@@ -38,7 +38,7 @@ Route::get('/clean-duplicates', function () {
 
     return response()->json([
         'status' => 'success',
-        'message' => "Cleaned {$deleted} duplicate products. Remaining unique products: " . Product::count(),
+        'message' => "Cleaned {$deleted} duplicate products. Remaining unique products: ".Product::count(),
         'products_in_store' => Product::count(),
     ]);
 });
@@ -52,7 +52,7 @@ Route::get('/setup-db', function () {
 
         try {
             Artisan::call('db:seed', ['--force' => true]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // Already seeded
         }
 
@@ -73,9 +73,9 @@ Route::get('/setup-db', function () {
             'message' => 'Database is 100% ready, migrated, and deduplicated!',
             'products_in_store' => Product::count(),
             'users_registered' => User::count(),
-            'store_url' => 'https://frontend-e-commerce-rose-phi.vercel.app'
+            'store_url' => 'https://frontend-e-commerce-rose-phi.vercel.app',
         ]);
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         return response()->json([
             'status' => 'error',
             'message' => $e->getMessage(),

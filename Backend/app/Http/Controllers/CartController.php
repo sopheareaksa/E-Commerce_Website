@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\CartItem;
-use App\Models\Product;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
@@ -79,6 +78,7 @@ class CartController extends Controller
     public function clear(Request $request)
     {
         CartItem::where('user_id', $request->user()->user_id)->delete();
+
         return response()->json(['message' => 'Cart cleared.']);
     }
 }

@@ -29,16 +29,17 @@ class AdminProductController extends Controller
         foreach (['product_image', 'product_image2', 'product_image3', 'product_image4'] as $imgKey) {
             if ($request->hasFile($imgKey)) {
                 $file = $request->file($imgKey);
-                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                 $file->move(public_path('img'), $filename);
                 $data[$imgKey] = $filename;
-            } elseif (!$request->filled($imgKey)) {
+            } elseif (! $request->filled($imgKey)) {
                 $data[$imgKey] = null;
             }
         }
 
         $data['created_at'] = now();
         $product = Product::create($data);
+
         return response()->json($product, 201);
     }
 
@@ -61,7 +62,7 @@ class AdminProductController extends Controller
         foreach (['product_image', 'product_image2', 'product_image3', 'product_image4'] as $imgKey) {
             if ($request->hasFile($imgKey)) {
                 $file = $request->file($imgKey);
-                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                 $file->move(public_path('img'), $filename);
                 $data[$imgKey] = $filename;
             } elseif ($request->has($imgKey) && is_string($request->input($imgKey))) {
@@ -70,6 +71,7 @@ class AdminProductController extends Controller
         }
 
         $product->update($data);
+
         return response()->json($product->fresh());
     }
 
@@ -77,6 +79,7 @@ class AdminProductController extends Controller
     {
         $product = Product::findOrFail($id);
         $product->delete();
+
         return response()->json(['message' => 'Product deleted.']);
     }
 }

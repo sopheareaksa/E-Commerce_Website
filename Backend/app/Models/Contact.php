@@ -10,8 +10,11 @@ class Contact extends Model
     use HasFactory;
 
     protected $primaryKey = 'contact_id';
+
     public $incrementing = true;
+
     protected $keyType = 'int';
+
     public $timestamps = false;
 
     protected $fillable = [

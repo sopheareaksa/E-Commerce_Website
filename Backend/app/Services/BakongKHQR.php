@@ -5,6 +5,7 @@ namespace App\Services;
 class BakongKHQR
 {
     public const CURRENCY_USD = '840';
+
     public const CURRENCY_KHR = '116';
 
     /**
@@ -16,6 +17,7 @@ class BakongKHQR
         if ($accountType === 'merchant' || $accountType === '30') {
             return self::generateMerchant($info);
         }
+
         return self::generateIndividual($info);
     }
 
@@ -51,21 +53,21 @@ class BakongKHQR
 
         // Tag 01: Point of Initiation Method (12 = Dynamic, 11 = Static)
         $hasAmount = ($amount !== null && (float) $amount > 0);
-        $isDynamic = $hasAmount || !empty($billNumber);
+        $isDynamic = $hasAmount || ! empty($billNumber);
         $payload .= self::formatTag('01', $isDynamic ? '12' : '11');
 
         // Tag 29: Merchant Account Information (Individual)
         $tag29Value = self::formatTag('00', $bakongAccountId);
-        if (!empty($info['account_information'] ?? '')) {
+        if (! empty($info['account_information'] ?? '')) {
             $tag29Value .= self::formatTag('01', $info['account_information']);
         }
-        if (!empty($info['acquiring_bank'] ?? '')) {
+        if (! empty($info['acquiring_bank'] ?? '')) {
             $tag29Value .= self::formatTag('02', $info['acquiring_bank']);
         }
         $payload .= self::formatTag('29', $tag29Value);
 
         // Tag 52: Merchant Category Code (5999)
-        $payload .= self::formatTag('52', !empty($mcc) ? $mcc : '5999');
+        $payload .= self::formatTag('52', ! empty($mcc) ? $mcc : '5999');
 
         // Tag 53: Transaction Currency (840 or 116)
         $payload .= self::formatTag('53', $currencyCode);
@@ -93,19 +95,19 @@ class BakongKHQR
 
         // Tag 62: Additional Data Field Template
         $tag62Value = '';
-        if (!empty($billNumber)) {
+        if (! empty($billNumber)) {
             $tag62Value .= self::formatTag('01', mb_substr($billNumber, 0, 25));
         }
-        if (!empty($mobileNumber)) {
+        if (! empty($mobileNumber)) {
             $tag62Value .= self::formatTag('02', mb_substr($mobileNumber, 0, 25));
         }
-        if (!empty($storeLabel)) {
+        if (! empty($storeLabel)) {
             $tag62Value .= self::formatTag('03', mb_substr($storeLabel, 0, 25));
         }
-        if (!empty($terminalLabel)) {
+        if (! empty($terminalLabel)) {
             $tag62Value .= self::formatTag('07', mb_substr($terminalLabel, 0, 25));
         }
-        if (!empty($tag62Value)) {
+        if (! empty($tag62Value)) {
             $payload .= self::formatTag('62', $tag62Value);
         }
 
@@ -113,14 +115,14 @@ class BakongKHQR
         if ($isDynamic) {
             $nowMs = (int) round(microtime(true) * 1000);
             $expirationMs = $nowMs + (5 * 60 * 1000); // 5 minutes validity
-            $tag99Value = self::formatTag('00', (string) $nowMs) . self::formatTag('01', (string) $expirationMs);
+            $tag99Value = self::formatTag('00', (string) $nowMs).self::formatTag('01', (string) $expirationMs);
             $payload .= self::formatTag('99', $tag99Value);
         }
 
         // Tag 63: CRC16
-        $crcPayload = $payload . '6304';
+        $crcPayload = $payload.'6304';
         $checksum = self::calculateCrc16($crcPayload);
-        $finalQr = $crcPayload . $checksum;
+        $finalQr = $crcPayload.$checksum;
 
         $md5 = md5($finalQr);
 
@@ -167,21 +169,21 @@ class BakongKHQR
 
         // Tag 01: Point of Initiation Method
         $hasAmount = ($amount !== null && (float) $amount > 0);
-        $isDynamic = $hasAmount || !empty($billNumber);
+        $isDynamic = $hasAmount || ! empty($billNumber);
         $payload .= self::formatTag('01', $isDynamic ? '12' : '11');
 
         // Tag 30: Merchant Account Information
         $tag30Value = self::formatTag('00', $bakongAccountId);
-        if (!empty($merchantId)) {
+        if (! empty($merchantId)) {
             $tag30Value .= self::formatTag('01', $merchantId);
         }
-        if (!empty($acquiringBank)) {
+        if (! empty($acquiringBank)) {
             $tag30Value .= self::formatTag('02', $acquiringBank);
         }
         $payload .= self::formatTag('30', $tag30Value);
 
         // Tag 52: Merchant Category Code (5999)
-        $payload .= self::formatTag('52', !empty($mcc) ? $mcc : '5999');
+        $payload .= self::formatTag('52', ! empty($mcc) ? $mcc : '5999');
 
         // Tag 53: Transaction Currency
         $payload .= self::formatTag('53', $currencyCode);
@@ -209,19 +211,19 @@ class BakongKHQR
 
         // Tag 62: Additional Data Field Template
         $tag62Value = '';
-        if (!empty($billNumber)) {
+        if (! empty($billNumber)) {
             $tag62Value .= self::formatTag('01', mb_substr($billNumber, 0, 25));
         }
-        if (!empty($mobileNumber)) {
+        if (! empty($mobileNumber)) {
             $tag62Value .= self::formatTag('02', mb_substr($mobileNumber, 0, 25));
         }
-        if (!empty($storeLabel)) {
+        if (! empty($storeLabel)) {
             $tag62Value .= self::formatTag('03', mb_substr($storeLabel, 0, 25));
         }
-        if (!empty($terminalLabel)) {
+        if (! empty($terminalLabel)) {
             $tag62Value .= self::formatTag('07', mb_substr($terminalLabel, 0, 25));
         }
-        if (!empty($tag62Value)) {
+        if (! empty($tag62Value)) {
             $payload .= self::formatTag('62', $tag62Value);
         }
 
@@ -229,14 +231,14 @@ class BakongKHQR
         if ($isDynamic) {
             $nowMs = (int) round(microtime(true) * 1000);
             $expirationMs = $nowMs + (5 * 60 * 1000);
-            $tag99Value = self::formatTag('00', (string) $nowMs) . self::formatTag('01', (string) $expirationMs);
+            $tag99Value = self::formatTag('00', (string) $nowMs).self::formatTag('01', (string) $expirationMs);
             $payload .= self::formatTag('99', $tag99Value);
         }
 
         // Tag 63: CRC16
-        $crcPayload = $payload . '6304';
+        $crcPayload = $payload.'6304';
         $checksum = self::calculateCrc16($crcPayload);
-        $finalQr = $crcPayload . $checksum;
+        $finalQr = $crcPayload.$checksum;
 
         $md5 = md5($finalQr);
 
@@ -333,6 +335,7 @@ class BakongKHQR
     public static function formatTag(string $tag, string $value): string
     {
         $len = strlen($value);
+
         return sprintf('%02s%02d%s', $tag, $len, $value);
     }
 

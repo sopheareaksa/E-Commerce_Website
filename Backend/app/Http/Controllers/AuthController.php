@@ -2,28 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Mail\PasswordResetOtpMail;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
     private function passwordResetCacheKey(string $email): string
     {
-        return 'password-reset-otp:' . hash('sha256', strtolower(trim($email)));
+        return 'password-reset-otp:'.hash('sha256', strtolower(trim($email)));
     }
 
     public function sendOtp(Request $request)
     {
         $data = $request->validate(['email' => 'required|email']);
         $email = strtolower(trim($data['email']));
-        $rateLimitKey = 'password-reset-send:' . $request->ip() . ':' . hash('sha256', $email);
+        $rateLimitKey = 'password-reset-send:'.$request->ip().':'.hash('sha256', $email);
 
         if (RateLimiter::tooManyAttempts($rateLimitKey, 15)) {
             return response()->json([
@@ -34,7 +33,7 @@ class AuthController extends Controller
         RateLimiter::hit($rateLimitKey, 60);
         $user = User::whereRaw('LOWER(user_email) = ?', [$email])->first();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'message' => 'No account found with this email address. Please check your spelling or register a new account.',
             ], 404);
@@ -54,6 +53,7 @@ class AuthController extends Controller
                 'error' => $e->getMessage(),
                 'email' => $email,
             ]);
+
             return response()->json([
                 'message' => 'Unable to send email. Please verify your email address and try again.',
             ], 500);
@@ -61,7 +61,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'A 6-digit verification code has been sent to ' . $user->user_email . '. Please check your inbox.',
+            'message' => 'A 6-digit verification code has been sent to '.$user->user_email.'. Please check your inbox.',
         ]);
     }
 
@@ -77,7 +77,7 @@ class AuthController extends Controller
             $key = $this->passwordResetCacheKey($email);
             $reset = Cache::get($key);
 
-            if (!$reset || !Hash::check($otp, $reset['otp_hash'])) {
+            if (! $reset || ! Hash::check($otp, $reset['otp_hash'])) {
                 return response()->json(['message' => 'The verification code is invalid or has expired.'], 422);
             }
 
@@ -100,12 +100,12 @@ class AuthController extends Controller
             $key = $this->passwordResetCacheKey($email);
             $reset = Cache::get($key);
 
-            if (!$reset || !Hash::check($otp, $reset['otp_hash'])) {
+            if (! $reset || ! Hash::check($otp, $reset['otp_hash'])) {
                 return response()->json(['message' => 'The verification code is invalid or has expired.'], 422);
             }
 
             $user = User::whereRaw('LOWER(user_email) = ?', [$email])->first();
-            if (!$user) {
+            if (! $user) {
                 return response()->json(['message' => 'Unable to reset this password.'], 422);
             }
 
@@ -167,6 +167,7 @@ class AuthController extends Controller
                 ]
             );
             $token = $admin->createToken('auth_token')->plainTextToken;
+
             return response()->json([
                 'user' => $admin,
                 'token' => $token,
@@ -175,13 +176,13 @@ class AuthController extends Controller
 
         $user = User::whereRaw('LOWER(user_email) = ?', [$email])->first();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'message' => 'No account found with this email address. Please register.',
             ], 404);
         }
 
-        if (!Hash::check($password, $user->user_password)) {
+        if (! Hash::check($password, $user->user_password)) {
             return response()->json([
                 'message' => 'Incorrect password. Please try again or use Forgot Password.',
             ], 401);
@@ -198,6 +199,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
+
         return response()->json(['message' => 'Logged out.']);
     }
 
@@ -211,7 +213,7 @@ class AuthController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'user_name' => 'sometimes|string|max:255',
-            'user_email' => 'sometimes|email|unique:users,user_email,' . $user->user_id . ',user_id',
+            'user_email' => 'sometimes|email|unique:users,user_email,'.$user->user_id.',user_id',
             'user_phone' => 'sometimes|nullable|string|max:50',
         ]);
 
@@ -220,6 +222,7 @@ class AuthController extends Controller
         }
 
         $user->update($data);
+
         return response()->json($user);
     }
 
@@ -231,11 +234,12 @@ class AuthController extends Controller
             'password' => 'required|string|min:6|confirmed',
         ]);
 
-        if (!Hash::check($data['old_password'], $user->user_password)) {
+        if (! Hash::check($data['old_password'], $user->user_password)) {
             return response()->json(['message' => 'Old password is incorrect.'], 422);
         }
 
         $user->update(['user_password' => Hash::make($data['password'])]);
+
         return response()->json(['message' => 'Password updated.']);
     }
 }

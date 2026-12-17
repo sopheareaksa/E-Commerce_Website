@@ -10,8 +10,11 @@ class Payment extends Model
     use HasFactory;
 
     protected $primaryKey = 'payment_id';
+
     public $incrementing = true;
+
     protected $keyType = 'int';
+
     public $timestamps = false;
 
     protected $fillable = [

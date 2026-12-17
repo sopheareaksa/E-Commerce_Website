@@ -21,7 +21,7 @@ class BakongPaymentController extends Controller
             $orderId = $request->input('order_id') ?? $request->input('OrderId') ?? $request->input('orderId');
             $currency = $request->input('currency') ?? $request->input('Currency') ?? 'USD';
 
-            if (!$orderId) {
+            if (! $orderId) {
                 return response()->json([
                     'success' => false,
                     'message' => 'OrderId is required',
@@ -30,7 +30,7 @@ class BakongPaymentController extends Controller
 
             $order = Order::where('order_id', $orderId)->first();
 
-            if (!$order) {
+            if (! $order) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Order not found',
@@ -72,7 +72,7 @@ class BakongPaymentController extends Controller
 
             $response = BakongKHQR::generate($info);
 
-            if (($response['status']['code'] ?? -1) === 0 && !empty($response['data'])) {
+            if (($response['status']['code'] ?? -1) === 0 && ! empty($response['data'])) {
                 return response()->json([
                     'success' => true,
                     'data' => [
@@ -100,6 +100,7 @@ class BakongPaymentController extends Controller
             ], 500);
         } catch (Exception $ex) {
             Log::error('Error generating KHQR', ['exception' => $ex->getMessage()]);
+
             return response()->json([
                 'success' => false,
                 'message' => $ex->getMessage(),
@@ -116,7 +117,7 @@ class BakongPaymentController extends Controller
             $orderId = $request->input('order_id') ?? $request->input('OrderId') ?? $request->input('orderId');
             $md5 = trim((string) ($request->input('md5') ?? $request->input('MD5') ?? ''));
 
-            if (!$orderId) {
+            if (! $orderId) {
                 return response()->json([
                     'success' => false,
                     'message' => 'OrderId is required',
@@ -125,7 +126,7 @@ class BakongPaymentController extends Controller
 
             $order = Order::where('order_id', $orderId)->first();
 
-            if (!$order) {
+            if (! $order) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Order not found',
@@ -144,7 +145,7 @@ class BakongPaymentController extends Controller
             $apiToken = config('services.bakong.api_token') ?: '';
 
             $httpClient = Http::withoutVerifying()->timeout(10);
-            if (!empty($apiToken)) {
+            if (! empty($apiToken)) {
                 $httpClient = $httpClient->withToken($apiToken);
             }
 
@@ -193,12 +194,13 @@ class BakongPaymentController extends Controller
                 'status' => 'PENDING',
                 'message' => $msg,
                 'debug' => [
-                    'api_token_set' => !empty($apiToken),
+                    'api_token_set' => ! empty($apiToken),
                     'response' => $result,
                 ],
             ]);
         } catch (Exception $ex) {
             Log::error('Error checking payment', ['exception' => $ex->getMessage()]);
+
             return response()->json([
                 'success' => false,
                 'message' => $ex->getMessage(),
@@ -214,17 +216,17 @@ class BakongPaymentController extends Controller
         try {
             $orderId = $request->input('order_id') ?? $request->input('OrderId') ?? $request->input('orderId');
 
-            if (!$orderId) {
+            if (! $orderId) {
                 return response()->json(['success' => false, 'message' => 'OrderId is required'], 422);
             }
 
             $order = Order::where('order_id', $orderId)->first();
-            if (!$order) {
+            if (! $order) {
                 return response()->json(['success' => false, 'message' => 'Order not found'], 404);
             }
 
             $order->update(['order_status' => 'paid']);
-            $hash = 'BKNG-TXN-' . strtoupper(bin2hex(random_bytes(8)));
+            $hash = 'BKNG-TXN-'.strtoupper(bin2hex(random_bytes(8)));
 
             Payment::firstOrCreate(
                 ['transaction_id' => $hash],
@@ -276,6 +278,7 @@ class BakongPaymentController extends Controller
             ]);
         } catch (Exception $ex) {
             Log::error('Error verifying KHQR string', ['exception' => $ex->getMessage()]);
+
             return response()->json([
                 'success' => false,
                 'message' => $ex->getMessage(),

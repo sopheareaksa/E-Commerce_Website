@@ -10,8 +10,11 @@ class OrderItem extends Model
     use HasFactory;
 
     protected $primaryKey = 'order_item_id';
+
     public $incrementing = true;
+
     protected $keyType = 'int';
+
     public $timestamps = false;
 
     protected $fillable = [

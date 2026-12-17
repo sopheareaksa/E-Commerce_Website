@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
-use App\Models\Payment;
 use App\Models\User;
 use App\Services\BakongKHQR;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -105,7 +104,7 @@ class BakongPaymentTest extends TestCase
                     'toAccountId' => 'sopheareaksa_pheak@bkrt',
                     'currency' => 'USD',
                     'amount' => 45.00,
-                    'description' => 'ORD-' . $order->order_id,
+                    'description' => 'ORD-'.$order->order_id,
                 ],
             ], 200),
         ]);
